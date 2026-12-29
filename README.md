@@ -2,6 +2,10 @@
 
 Open-source [MCP Apps](https://modelcontextprotocol.io) built by OneDock. Each one opens as a small interactive screen right inside your AI chat. The screens load nothing from the internet.
 
+[![A bill is split in a chat, then adjusted by tapping inside a OneDock app](media/onedock.gif)](media/onedock.mp4)
+
+[Watch it with sound](media/onedock.mp4) (18 seconds)
+
 ## Apps
 
 | App | Type | What it does | OneDock page |
@@ -52,8 +56,8 @@ pnpm build
 
 ## Versions
 
-Each app has its own semantic version in `apps/<slug>/package.json`. Releases are tagged `<folder>-v<version>` (for example `bill-split-v0.1.0` or `agent-radar-v0.1.0`).
+Each app has its own version, so one app can be updated without touching the others. See [all releases](https://github.com/onedock-dev/apps/releases). They are tagged `<folder>-v<version>` (for example `bill-split-v0.1.0` or `agent-radar-v0.1.0`).
 
 ## License
 
-Code is released under the [MIT License](LICENSE). The OneDock name and logo are not covered by the MIT License.
+Code is released under the [MIT License](LICENSE). The OneDock name, logo and video are not covered by the MIT License.

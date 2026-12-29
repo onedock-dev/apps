@@ -64,8 +64,12 @@ jobs:
           SLUG: ${{ steps.meta.outputs.slug }}
           VERSION: ${{ steps.meta.outputs.version }}
         run: |
+          PAGE="$SLUG"
+          FILES=()
           if [ "$SLUG" = "agent-radar" ] || [ "$SLUG" = "ollama-deck" ]; then
-            gh release create "$TAG" "dist-mcpb/${SLUG}-v${VERSION}.mcpb" --title "$TAG" --generate-notes
-          else
-            gh release create "$TAG" --title "$TAG" --generate-notes
+            PAGE="mcp-$SLUG"
+            FILES=("dist-mcpb/${SLUG}-v${VERSION}.mcpb")
           fi
+          NOTES="Try it: https://onedock.dev/apps/${PAGE}
+          Code: https://github.com/${GITHUB_REPOSITORY}/tree/${TAG}/apps/${SLUG}"
+          gh release create "$TAG" "${FILES[@]}" --title "${SLUG} ${VERSION}" --notes "$NOTES" --latest=false
