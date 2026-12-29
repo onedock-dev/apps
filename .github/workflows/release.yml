@@ -1,0 +1,71 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "*-v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.6.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.13.0"
+          cache: pnpm
+
+      - name: Validate tag matches app version
+        id: meta
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const tag = process.env.TAG;
+            const m = tag.match(/^([a-z0-9-]+)-v([0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?)$/);
+            if (!m) {
+              console.error(`Invalid tag format: ${tag}. Expected <folder>-v<semver>.`);
+              process.exit(1);
+            }
+            const [, slug, version] = m;
+            const pkgPath = `apps/${slug}/package.json`;
+            if (!fs.existsSync(pkgPath)) {
+              console.error(`Unknown app folder: ${pkgPath}`);
+              process.exit(1);
+            }
+            const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf8"));
+            if (pkg.version !== version) {
+              console.error(`Tag version ${version} does not match ${pkgPath} version ${pkg.version}`);
+              process.exit(1);
+            }
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, `slug=${slug}\nversion=${version}\npkg_name=${pkg.name}\n`);
+          '
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+
+      - name: Build .mcpb bundle for local apps
+        if: steps.meta.outputs.slug == 'agent-radar' || steps.meta.outputs.slug == 'ollama-deck'
+        run: node scripts/build-mcpb.mjs "${{ steps.meta.outputs.slug }}" dist-mcpb
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          SLUG: ${{ steps.meta.outputs.slug }}
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          if [ "$SLUG" = "agent-radar" ] || [ "$SLUG" = "ollama-deck" ]; then
+            gh release create "$TAG" "dist-mcpb/${SLUG}-v${VERSION}.mcpb" --title "$TAG" --generate-notes
+          else
+            gh release create "$TAG" --title "$TAG" --generate-notes
+          fi

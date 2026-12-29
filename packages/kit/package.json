@@ -1,0 +1,26 @@
+{
+  "name": "@onedock/kit",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./tactile-theme": {
+      "types": "./dist/tactile-theme.d.ts",
+      "import": "./dist/tactile-theme.js"
+    },
+    "./ui-uri": {
+      "types": "./dist/ui-uri.d.ts",
+      "import": "./dist/ui-uri.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "clean": "rm -rf dist"
+  }
+}

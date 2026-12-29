@@ -1,0 +1,24 @@
+{
+  "name": "onedock-apps",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@10.6.0",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "build": "pnpm --filter @onedock/kit build && pnpm --filter \"./apps/*\" build",
+    "typecheck": "pnpm --filter @onedock/kit build && pnpm --filter \"./apps/*\" typecheck",
+    "test": "pnpm build && vitest run && pnpm --filter mcp-agent-radar test && pnpm --filter mcp-ollama-deck test",
+    "start": "pnpm build && node server.mjs"
+  },
+  "devDependencies": {
+    "@onedock/kit": "workspace:*",
+    "@types/node": "^22.12.0",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.0",
+    "vitest": "^4.1.12"
+  }
+}
